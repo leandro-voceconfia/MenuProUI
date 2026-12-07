@@ -45,6 +45,10 @@ public partial class MainWindow : Window
         DataContext = new MainWindowViewModel();
         _currentSettings = _settingsRepo.Load();
 
+        var accessList = this.FindControl<DataGrid>("AccessList");
+        if (accessList is not null)
+            accessList.AddHandler(InputElement.KeyDownEvent, OnAccessListKeyDown, RoutingStrategies.Tunnel);
+
         // Conecta botões de menu aos handlers de toggle
         var clientsMenuBtn = this.FindControl<Button>("ClientsMenuBtn");
         if (clientsMenuBtn != null)
@@ -260,19 +264,6 @@ public partial class MainWindow : Window
                 return;
             }
 
-            // Enter - Abrir Acesso
-            if (e.Key == Key.Enter || e.Key == Key.Return)
-            {
-                // Verifica se está em um TextBox (não quer executar em campos de texto)
-                var focusedControl = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
-                if (focusedControl is TextBox)
-                    return;
-
-                e.Handled = true;
-                OnOpenAccess(null, new RoutedEventArgs());
-                return;
-            }
-
             // Ctrl+. - Favoritar/desfavoritar acesso
             if (hasCtrl && e.Key == Key.OemPeriod)
             {
@@ -462,6 +453,8 @@ Versão 2.0.0 - MenuProUI";
             return;
 
         e.Handled = true;
+        if (sender is DataGrid { SelectedItem: AccessEntry selectedAccess })
+            VM.SelectedAccess = selectedAccess;
         OnOpenAccess(null, new RoutedEventArgs());
     }
 
