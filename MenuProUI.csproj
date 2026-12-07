@@ -3,9 +3,9 @@
     <OutputType>WinExe</OutputType>
     <ApplicationIcon>Assets\MenuProUI.ico</ApplicationIcon>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>2.0.9</Version>
-    <AssemblyVersion>2.0.9.0</AssemblyVersion>
-    <FileVersion>2.0.9.0</FileVersion>
+    <Version>2.0.10</Version>
+    <AssemblyVersion>2.0.10.0</AssemblyVersion>
+    <FileVersion>2.0.10.0</FileVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>

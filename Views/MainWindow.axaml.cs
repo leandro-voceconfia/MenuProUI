@@ -261,7 +261,7 @@ public partial class MainWindow : Window
             }
 
             // Enter - Abrir Acesso
-            if (e.Key == Key.Return)
+            if (e.Key == Key.Enter || e.Key == Key.Return)
             {
                 // Verifica se está em um TextBox (não quer executar em campos de texto)
                 var focusedControl = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
@@ -454,6 +454,15 @@ Versão 2.0.0 - MenuProUI";
         {
             // Seleção mudou durante debounce/checagem.
         }
+    }
+
+    private void OnAccessListKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter && e.Key != Key.Return)
+            return;
+
+        e.Handled = true;
+        OnOpenAccess(null, new RoutedEventArgs());
     }
 
     /// <summary>

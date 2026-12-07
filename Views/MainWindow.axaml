@@ -200,6 +200,7 @@
                   SelectedItem="{Binding SelectedAccess}"
                   SelectionChanged="OnAccessSelectionChanged"
                   DoubleTapped="OnOpenAccess"
+                  KeyDown="OnAccessListKeyDown"
                   AutoGenerateColumns="False"
                   ColumnWidth="150"
                   MinColumnWidth="70"
