@@ -17,6 +17,7 @@ internal static class EscapeKeyBehavior
                 e.Handled = true;
                 close();
             },
-            RoutingStrategies.Tunnel);
+            RoutingStrategies.Tunnel,
+            handledEventsToo: true);
     }
 }
