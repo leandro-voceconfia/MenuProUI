@@ -3,9 +3,9 @@
     <OutputType>WinExe</OutputType>
     <ApplicationIcon>Assets\MenuProUI.ico</ApplicationIcon>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>2.0.13</Version>
-    <AssemblyVersion>2.0.13.0</AssemblyVersion>
-    <FileVersion>2.0.13.0</FileVersion>
+    <Version>2.0.14</Version>
+    <AssemblyVersion>2.0.14.0</AssemblyVersion>
+    <FileVersion>2.0.14.0</FileVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
@@ -28,5 +28,6 @@
 
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="CsvHelper" Version="33.1.0" />
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3" />
   </ItemGroup>
 </Project>
