@@ -9,17 +9,17 @@
 - [ ] Confirmar coluna `Net` nos acessos e indicador agregado na lista de clientes
 
 ## 2) Build e artefatos
-- [ ] Build release: `dotnet build`
-- [ ] Publish linux-x64: `dotnet publish MenuProUI.csproj -c Release -r linux-x64 --self-contained true -o publish/linux-x64`
-- [ ] `.deb` gerado: `menupro-ui_2.0.12_amd64.deb`
-- [ ] `.msi` gerado para Windows x64 pelo workflow `Windows MSI release`
+- [x] Build release: `dotnet build`
+- [x] Publish linux-x64: `dotnet publish MenuProUI.csproj -c Release -r linux-x64 --self-contained true -o publish/linux-x64`
+- [x] `.deb` gerado: `menupro-ui_2.0.12_amd64.deb`
+- [x] `.msi` gerado para Windows x64 pelo workflow `Windows MSI release`
 
 ## 3) Publicação no GitHub
-- [ ] Criar tag `v2.0.12`
-- [ ] Criar release "MenuProUI- 2.0.12"
-- [ ] Anexar `.deb` e `.msi`
-- [ ] Incluir changelog curto
+- [x] Criar tag `v2.0.12`
+- [x] Criar release "MenuProUI- 2.0.12"
+- [x] Anexar `.deb` e `.msi`
+- [x] Incluir changelog curto
 
 ## 4) Script de automação
-- [ ] Informar owner/repo como argumento, sem `.env.release`
-- [ ] Rodar script: `bash scripts/release_publish_linux.sh 2.0.12 leandro-voceconfia/MenuProUI`
+- [x] Informar owner/repo como argumento, sem `.env.release`
+- [x] Rodar script: `bash scripts/release_publish_linux.sh 2.0.12 leandro-voceconfia/MenuProUI`
