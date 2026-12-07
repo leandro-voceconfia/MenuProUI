@@ -14,6 +14,7 @@ public partial class ConnectivityScopeDialog : Window
     public ConnectivityScopeDialog()
     {
         InitializeComponent();
+        EscapeKeyBehavior.Attach(this, () => Close(ConnectivityScope.Cancel));
     }
 
     private void OnCancel(object? sender, Avalonia.Interactivity.RoutedEventArgs e)

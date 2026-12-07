@@ -1,4 +1,4 @@
-# MenuProUI v2.0.11
+# MenuProUI v2.0.12
 
 MenuProUI é um gerenciador de acessos (SSH, RDP, URLs e MTK) organizado por clientes.
 
@@ -22,7 +22,7 @@ MenuProUI é um gerenciador de acessos (SSH, RDP, URLs e MTK) organizado por cli
 - ♻️ Restauração do último backup via Configurações
 - ⚙️ Configurações avançadas: auto-check por seleção, debounce, teste/revalidação nmap, proteção CSV injection
 - 🔎 Teste inline de URL no diálogo de acesso
-- 📚 Sistema de ajuda integrado (F1)
+- 📚 Ajuda integrada (F1) e janela Sobre com versão do aplicativo
 - 🔗 Links para GitHub e suporte
 
 Resumo rápido
@@ -66,7 +66,7 @@ Instalação do .deb
 ------------------
 
 ```bash
-sudo dpkg -i menupro-ui_2.0.11_amd64.deb
+sudo dpkg -i menupro-ui_2.0.12_amd64.deb
 sudo apt-get install -f
 ```
 
@@ -76,7 +76,7 @@ O instalador também executa uma checagem simples de comandos essenciais no `pre
 Instalação do MSI (Windows)
 ---------------------------
 
-Baixe `menupro-ui_2.0.11_x64.msi` na página de releases do GitHub e execute o
+Baixe `menupro-ui_2.0.12_x64.msi` na página de releases do GitHub e execute o
 instalador. Ele instala a aplicação self-contained e cria um atalho no menu
 Iniciar.
 
@@ -93,7 +93,7 @@ dotnet tool install --global wix --version 5.0.2
 .\scripts\build-msi.ps1
 ```
 
-O arquivo `menupro-ui_2.0.11_x64.msi` será criado na raiz do repositório.
+O arquivo `menupro-ui_2.0.12_x64.msi` será criado na raiz do repositório.
 
 Atalhos de Teclado
 ------------------
@@ -101,7 +101,7 @@ Atalhos de Teclado
 | Atalho | Ação |
 |--------|------|
 | **F1** | Abrir Ajuda |
-| **Escape** | Fechar diálogo |
+| **Escape** | Fechar menu ou diálogo |
 | **Ctrl+Q** | Sair da aplicação |
 | **Ctrl+R** | Recarregar dados |
 | **Ctrl+F** | Buscar Clientes |
@@ -163,7 +163,7 @@ Fluxo recomendado:
 
 ```bash
 cp .env.release.example .env.release
-bash scripts/release_publish_linux.sh 2.0.11
+bash scripts/release_publish_linux.sh 2.0.12
 ```
 
 O script executa automaticamente:

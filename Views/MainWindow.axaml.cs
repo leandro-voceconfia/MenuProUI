@@ -44,6 +44,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = new MainWindowViewModel();
         _currentSettings = _settingsRepo.Load();
+        EscapeKeyBehavior.Attach(this, CloseMenus);
 
         var accessList = this.FindControl<DataGrid>("AccessList");
         if (accessList is not null)
@@ -81,14 +82,6 @@ public partial class MainWindow : Window
             {
                 e.Handled = true;
                 await ShowHelp();
-                return;
-            }
-
-            // Escape - Fechar menus
-            if (e.Key == Key.Escape)
-            {
-                e.Handled = true;
-                CloseMenus();
                 return;
             }
 
@@ -284,94 +277,85 @@ public partial class MainWindow : Window
     /// </summary>
     private async Task ShowHelp()
     {
-        var helpText = @"MENU PRO UI - Ajuda Completa (F1)
-════════════════════════════════════════════
+        var helpText = $@"MENUPROUI - AJUDA
 
-FUNCIONALIDADES PRINCIPAIS:
+CLIENTES E ACESSOS
+• Crie, edite, clone e remova clientes e acessos pelos menus correspondentes.
+• Selecione um cliente para ver os acessos associados.
+• Use os campos de busca para filtrar clientes, acessos ou ambos.
+• Dê duplo clique em um acesso ou pressione Enter na lista para abri-lo.
+• Os dados são gravados automaticamente em arquivos CSV locais.
 
-👥 CLIENTES
-  • Novo: Cria um novo cliente (organização/projeto)
-  • Editar: Modifica nome e observações do cliente
-  • Excluir: Remove cliente e todos seus acessos
-  • Buscar: Filtra por nome ou observações em tempo real
+TIPOS DE ACESSO
+• URL: abre no navegador padrão; se não houver esquema, usa HTTPS.
+• SSH: abre o cliente SSH configurado no sistema.
+• RDP: inicia a conexão de Área de Trabalho Remota.
+• MTK: inicia o WinBox quando instalado ou tenta o protocolo winbox://.
 
-🔓 ACESSOS
-  • Novo: Cria acesso (SSH, RDP, URL ou MTK) para cliente
-  • Editar: Modifica configurações do acesso
-  • Excluir: Remove o acesso
-  • Abrir: Abre/conecta ao acesso
-  • Buscar: Filtra por apelido, host, usuário ou URL
+ATALHOS
+F1                    Abrir esta ajuda
+Escape                Fechar menu ou janela de diálogo
+Ctrl+Q                Sair
+Ctrl+R                Recarregar dados
+Ctrl+F                Buscar clientes
+Ctrl+Shift+F          Buscar acessos
+Ctrl+K                Busca global
+Ctrl+L                Limpar buscas
+Ctrl+N                Novo cliente
+Ctrl+Shift+N          Novo acesso
+Ctrl+Shift+D          Clonar acesso selecionado
+Ctrl+E                Editar cliente selecionado
+Ctrl+Shift+E          Editar acesso selecionado
+Ctrl+Delete           Excluir cliente selecionado
+Ctrl+Shift+Delete     Excluir acesso selecionado
+Ctrl+Shift+K          Checar conectividade
+Ctrl+Shift+B          Exportar CSVs
+Ctrl+Shift+I          Importar CSVs
+Ctrl+Shift+J          Abrir auditoria
+Ctrl+Shift+S          Configurações
+Ctrl+.                Favoritar/desfavoritar acesso
 
-⌨️ ATALHOS DE TECLADO:
+ARMAZENAMENTO
+Linux: ~/.config/MenuProUI/
+Windows: %APPDATA%\MenuProUI\
+Os arquivos principais são clientes.csv, acessos.csv e eventos.csv.
+As configurações incluem timeout e concorrência da conectividade,
+portas alternativas para URLs e verificação automática ao selecionar acessos.
 
-Navegação Geral:
-  F1                    Abre esta ajuda
-  Escape                Fecha menus abertos
-  Ctrl+R                Recarrega dados do disco
-  Ctrl+Q                Sair da aplicação
+NO WINDOWS
+SSH requer o recurso opcional Cliente OpenSSH do Windows.
+RDP usa o cliente nativo mstsc; credenciais são solicitadas pelo Windows.
+WinBox precisa estar instalado e disponível no PATH.
 
-Clientes:
-  Ctrl+N                Novo cliente
-  Ctrl+E                Editar cliente selecionado
-  Ctrl+Delete           Excluir cliente selecionado
-  Ctrl+F                Focar campo de busca de clientes
-
-Acessos:
-  Ctrl+Shift+N          Novo acesso
-    Ctrl+Shift+D          Clonar acesso selecionado
-  Ctrl+Shift+E          Editar acesso selecionado
-  Ctrl+Shift+Delete     Excluir acesso selecionado
-    Ctrl+Shift+K          Checar conectividade (cliente/todos)
-  Enter                 Abre/conecta ao acesso selecionado
-  Ctrl+Shift+F          Focar campo de busca de acessos
-
-Busca:
-  Ctrl+L                Limpa todos os campos de busca
-  (Digite para filtrar em tempo real)
-
-📁 ARMAZENAMENTO:
-  Linux:   ~/.config/MenuProUI/
-  Windows: %APPDATA%\MenuProUI\
-  
-  Arquivos:
-  • clientes.csv - Lista de clientes
-  • acessos.csv - Lista de acessos
-
-🔧 TIPOS DE ACESSO:
-  • SSH: Conexão segura para Linux/Unix (porta 22)
-  • RDP: Área de trabalho remota Windows (porta 3389)
-  • URL: Abrir página web no navegador padrão
-  • MTK: Acesso WinBox para MikroTik (porta 8291)
-
-💡 DICAS ÚTEIS:
-  • Use Ctrl+F para encontrar rapidamente um cliente
-  • Use Ctrl+Shift+F para procurar um acesso específico
-  • Duplo-clique em um acesso também o abre
-  • Acessos sem cliente são agrupados em 'Sem Cliente'
-  • Dados são salvos automaticamente nas mudanças
-  • Faça backup dos arquivos CSV manualmente se necesário
-
-📋 CAMPOS POR TIPO DE ACESSO:
-
-SSH: Host, Porta (padrão 22), Usuário
-RDP: Host, Porta (padrão 3389), Usuário, Domínio
-     Opções: Tela Cheia, Resolução Dinâmica, Ignorar Certificado
-URL: Link completo (https://...)
-MTK: Host, Porta (padrão 8291), Usuário
-Todos: Apelido, Observações
-
-════════════════════════════════════════════
-
-📚 DÚVIDAS OU SUGESTÕES?
-GitHub: https://github.com/zolinhos/MenuProUI-Linux
-Issues: https://github.com/zolinhos/MenuProUI-Linux/issues
-Discussions: https://github.com/zolinhos/MenuProUI-Linux/discussions
-
-Versão 2.0.0 - MenuProUI";
+Versão {GetAppVersionString()}
+GitHub: https://github.com/leandro-voceconfia/MenuProUI
+Issues: https://github.com/leandro-voceconfia/MenuProUI/issues";
 
         var dlg = new HelpDialog(helpText);
         await dlg.ShowDialog<bool>(this);
         _eventLogger.Log("help_opened", "ui", "help_dialog", "Ajuda exibida");
+    }
+
+    private async void OnHelpClick(object? sender, RoutedEventArgs e) => await ShowHelp();
+
+    private async void OnAboutClick(object? sender, RoutedEventArgs e)
+    {
+        var aboutText = $@"MenuProUI
+Gerenciador local de clientes e acessos.
+
+Versão {GetAppVersionString()}
+
+Organize e abra conexões SSH, RDP, URLs e acessos MikroTik.
+Os dados são armazenados localmente no perfil do usuário.
+
+https://github.com/leandro-voceconfia/MenuProUI";
+        await new HelpDialog(aboutText) { Title = "Sobre o MenuProUI" }.ShowDialog<bool>(this);
+    }
+
+    private static string GetAppVersionString()
+    {
+        var version = Assembly.GetExecutingAssembly().GetName().Version;
+        return $"{version?.Major}.{version?.Minor}.{version?.Build}";
     }
 
     /// <summary>

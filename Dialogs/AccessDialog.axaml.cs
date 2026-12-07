@@ -21,6 +21,11 @@ public partial class AccessDialog : Window
     public AccessDialog(AccessEntry initial, IEnumerable<Client>? clients)
     {
         InitializeComponent();
+        EscapeKeyBehavior.Attach(this, () =>
+        {
+            _closing = true;
+            Close(false);
+        });
         _availableClients = (clients ?? Enumerable.Empty<Client>()).ToList();
 
         Result = new AccessEntry

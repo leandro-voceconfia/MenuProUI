@@ -11,6 +11,7 @@ public partial class ConfirmDialog : Window
     public ConfirmDialog(string message, string title = "Confirmar")
     {
         InitializeComponent();
+        EscapeKeyBehavior.Attach(this, () => Close(false));
         Title = title;
         Msg.Text = message;
     }

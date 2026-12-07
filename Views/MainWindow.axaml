@@ -40,6 +40,8 @@
           </Border>
           <Button Name="ClientsMenuBtn" Content="Clientes" ToolTip.Tip="Menu de Clientes"/>
           <Button Name="AccessesMenuBtn" Content="Acessos" ToolTip.Tip="Menu de Acessos"/>
+          <Button Content="Ajuda" Click="OnHelpClick" ToolTip.Tip="Ajuda (F1)"/>
+          <Button Content="Sobre" Click="OnAboutClick" ToolTip.Tip="Sobre o MenuProUI"/>
         </StackPanel>
       </Grid>
     </Border>

@@ -21,6 +21,7 @@ public partial class AuditLogDialog : Window
     public AuditLogDialog(string eventsPath)
     {
         InitializeComponent();
+        EscapeKeyBehavior.Attach(this, () => Close(false));
         LoadEvents(eventsPath);
         BuildFilters();
         ApplyFilter();

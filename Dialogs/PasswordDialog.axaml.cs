@@ -20,6 +20,7 @@ public partial class PasswordDialog : Window
     public PasswordDialog(string title)
     {
         InitializeComponent();
+        EscapeKeyBehavior.Attach(this, () => Close(PasswordDialogAction.Cancel));
         TitleText.Text = title;
         PasswordBox.Focus();
     }

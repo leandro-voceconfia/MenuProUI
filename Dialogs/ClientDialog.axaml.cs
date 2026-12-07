@@ -15,6 +15,11 @@ public partial class ClientDialog : Window
     public ClientDialog(Client initial)
     {
         InitializeComponent();
+        EscapeKeyBehavior.Attach(this, () =>
+        {
+            _closing = true;
+            Close(false);
+        });
         Result = new Client
         {
             Id = initial.Id,

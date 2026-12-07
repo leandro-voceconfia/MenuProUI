@@ -18,6 +18,7 @@ public partial class SettingsDialog : Window
     public SettingsDialog(AppSettings initial)
     {
         InitializeComponent();
+        EscapeKeyBehavior.Attach(this, () => Close(false));
         Result = initial;
         TimeoutBox.Text = initial.ConnectivityTimeoutSeconds.ToString(CultureInfo.InvariantCulture);
         ConcurrencyBox.Text = initial.ConnectivityMaxConcurrency.ToString(CultureInfo.InvariantCulture);

@@ -18,6 +18,7 @@ public partial class HelpDialog : Window
     public HelpDialog(string helpText)
     {
         InitializeComponent();
+        EscapeKeyBehavior.Attach(this, () => Close(false));
         var helpContent = this.FindControl<TextBlock>("HelpContent");
         if (helpContent != null)
         {
