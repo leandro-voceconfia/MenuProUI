@@ -1,4 +1,4 @@
-# MenuProUI v2.0.15
+# MenuProUI v2.0.16
 
 MenuProUI é um gerenciador de acessos (SSH, RDP, URLs e MTK) organizado por clientes.
 
@@ -66,7 +66,7 @@ Instalação do .deb
 ------------------
 
 ```bash
-sudo dpkg -i menupro-ui_2.0.15_amd64.deb
+sudo dpkg -i menupro-ui_2.0.16_amd64.deb
 sudo apt-get install -f
 ```
 
@@ -76,7 +76,7 @@ O instalador também executa uma checagem simples de comandos essenciais no `pre
 Instalação do MSI (Windows)
 ---------------------------
 
-Baixe `menupro-ui_2.0.15_x64.msi` na página de releases do GitHub e execute o
+Baixe `menupro-ui_2.0.16_x64.msi` na página de releases do GitHub e execute o
 instalador. Ele instala a aplicação self-contained e cria um atalho no menu
 Iniciar.
 
@@ -93,7 +93,23 @@ dotnet tool install --global wix --version 5.0.2
 .\scripts\build-msi.ps1
 ```
 
-O arquivo `menupro-ui_2.0.15_x64.msi` será criado na raiz do repositório.
+O arquivo `menupro-ui_2.0.16_x64.msi` será criado na raiz do repositório.
+
+Instalação do macOS
+-------------------
+
+Use o `.pkg` correspondente à arquitetura do Mac:
+
+- Intel: `menupro-ui_2.0.16_macos_x64.pkg`
+- Apple Silicon: `menupro-ui_2.0.16_macos_arm64.pkg`
+
+Execute o instalador. Se o macOS bloquear o pacote, clique com o botão direito
+no arquivo e escolha **Abrir**. O instalador remove a marca de quarentena
+automaticamente.
+
+Os arquivos `.dmg` também estão disponíveis para instalação manual. Para
+macOS Sonoma com Intel, o `.pkg` é recomendado para corrigir o aviso
+"O aplicativo está danificado".
 
 Atalhos de Teclado
 ------------------
@@ -163,7 +179,7 @@ Fluxo recomendado:
 
 ```bash
 cp .env.release.example .env.release
-bash scripts/release_publish_linux.sh 2.0.15
+bash scripts/release_publish_linux.sh 2.0.16
 ```
 
 O script executa automaticamente:

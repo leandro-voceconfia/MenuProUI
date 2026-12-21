@@ -67,6 +67,16 @@ create_app_bundle() {
 </dict>
 </plist>
 EOF
+
+  if command -v codesign >/dev/null 2>&1; then
+    echo "[macOS $arch] Assinando bundle ad-hoc..."
+    codesign --deep --force --sign - "$app_dir"
+    codesign --verify --deep --strict "$app_dir"
+  fi
+
+  if command -v xattr >/dev/null 2>&1; then
+    xattr -cr "$app_dir"
+  fi
 }
 
 create_installer() {
@@ -74,6 +84,8 @@ create_installer() {
   local app_dir="$DIST_DIR/MenuProUI-$arch.app"
   local dmg="$DIST_DIR/menupro-ui_${VERSION}_macos_${arch}.dmg"
   local zip="$DIST_DIR/menupro-ui_${VERSION}_macos_${arch}.zip"
+  local pkg="$DIST_DIR/menupro-ui_${VERSION}_macos_${arch}.pkg"
+  local scripts="$DIST_DIR/.pkg-scripts-$arch"
 
   if command -v hdiutil >/dev/null 2>&1; then
     local staging="$DIST_DIR/.dmg-staging-$arch"
@@ -96,6 +108,30 @@ create_installer() {
       cd "$DIST_DIR"
       zip -qry "$(basename "$zip")" "$(basename "$app_dir")"
     )
+  fi
+
+  if command -v pkgbuild >/dev/null 2>&1; then
+    echo "[macOS $arch] Criando instalador PKG..."
+    rm -rf "$scripts"
+    mkdir -p "$scripts"
+    cat > "$scripts/postinstall" <<'POSTINSTALL'
+#!/bin/bash
+set -e
+APP="/Applications/MenuProUI.app"
+xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
+chmod -R u+w "$APP" 2>/dev/null || true
+exit 0
+POSTINSTALL
+    chmod +x "$scripts/postinstall"
+    rm -f "$pkg"
+    pkgbuild \
+      --root "$app_dir" \
+      --install-location "/Applications/MenuProUI.app" \
+      --identifier "com.leandrovoceconfia.menuproui" \
+      --version "$VERSION" \
+      --scripts "$scripts" \
+      "$pkg"
+    rm -rf "$scripts"
   fi
 }
 

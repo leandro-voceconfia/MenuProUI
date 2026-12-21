@@ -36,11 +36,13 @@ jobs:
       - name: Build macOS Intel and Apple Silicon installers
         run: bash scripts/build-mac.sh all
 
-      - name: Upload DMG installers
+      - name: Upload macOS installers
         uses: actions/upload-artifact@v4
         with:
           name: menupro-ui-macos-dmg
-          path: dist/*.dmg
+          path: |
+            dist/*.dmg
+            dist/*.pkg
           if-no-files-found: error
 
       - name: Attach DMG installers to release
@@ -58,5 +60,5 @@ jobs:
             fi
             sleep 5
           done
-          gh release upload "$RELEASE_TAG" dist/*.dmg \
+          gh release upload "$RELEASE_TAG" dist/*.dmg dist/*.pkg \
             --repo "$GITHUB_REPOSITORY" --clobber
