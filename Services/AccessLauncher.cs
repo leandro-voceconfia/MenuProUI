@@ -54,6 +54,12 @@ public static class AccessLauncher
         if (OperatingSystem.IsWindows())
             throw new NotSupportedException("O cliente RDP do Windows não aceita senha pela entrada padrão. A senha será solicitada pelo próprio cliente.");
 
+        if (OperatingSystem.IsMacOS())
+        {
+            OpenMacRdp(e);
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(e.Host)) return;
 
         var client = FindRdpClient();
@@ -130,6 +136,12 @@ public static class AccessLauncher
         if (OperatingSystem.IsWindows())
         {
             OpenWindowsRdp(e, port);
+            return;
+        }
+
+        if (OperatingSystem.IsMacOS())
+        {
+            OpenMacRdp(e);
             return;
         }
 
@@ -281,9 +293,15 @@ public static class AccessLauncher
         if (!Uri.TryCreate(candidate, UriKind.Absolute, out var parsed))
             return;
 
+        var executable = OperatingSystem.IsMacOS()
+            ? "open"
+            : OperatingSystem.IsWindows()
+                ? parsed.ToString()
+                : "xdg-open";
+
         var psi = new ProcessStartInfo
         {
-            FileName = OperatingSystem.IsWindows() ? parsed.ToString() : "xdg-open",
+            FileName = executable,
             UseShellExecute = OperatingSystem.IsWindows()
         };
         if (!OperatingSystem.IsWindows())
@@ -366,12 +384,104 @@ public static class AccessLauncher
     /// <param name="command">Comando a executar no terminal</param>
     private static void OpenTerminal(string command)
     {
+        if (OperatingSystem.IsMacOS())
+        {
+            OpenMacTerminal(command);
+            return;
+        }
+
         // Tenta emuladores em ordem de preferência
         if (TryTerminal("x-terminal-emulator", "-e", "bash", "-lc", command)) return;
         if (TryTerminal("gnome-terminal", "--", "bash", "-lc", command)) return;
         if (TryTerminal("konsole", "-e", "bash", "-lc", command)) return;
         // Fallback para xterm
         TryTerminal("xterm", "-e", "bash", "-lc", command);
+    }
+
+    private static void OpenMacTerminal(string command)
+    {
+        var script = $"tell application \"Terminal\" to do script \"{EscapeAppleScript(command)}\"";
+        var psi = new ProcessStartInfo
+        {
+            FileName = "osascript",
+            UseShellExecute = false
+        };
+        psi.ArgumentList.Add("-e");
+        psi.ArgumentList.Add(script);
+        Process.Start(psi);
+    }
+
+    private static void OpenMacRdp(AccessEntry e)
+    {
+        if (string.IsNullOrWhiteSpace(e.Host)) return;
+
+        var host = e.Host.Trim();
+        EnsureSingleLine(host, nameof(e.Host));
+        var port = (e.Porta is > 0) ? e.Porta.Value : 3389;
+        var settings = new[]
+        {
+            $"full address:s:{host}:{port}",
+            "prompt for credentials:i:1",
+            $"screen mode id:i:{(e.RdpFullScreen ? 2 : 1)}",
+            "use multimon:i:0"
+        }.ToList();
+
+        if (!string.IsNullOrWhiteSpace(e.Usuario))
+        {
+            EnsureSingleLine(e.Usuario, nameof(e.Usuario));
+            settings.Add($"username:s:{e.Usuario}");
+        }
+
+        if (e.RdpFullScreen)
+        {
+            settings.Add("dynamic resolution:i:1");
+        }
+        else if (e.RdpDynamicResolution)
+        {
+            settings.Add("dynamic resolution:i:1");
+        }
+        else if (e.RdpWidth is > 0 && e.RdpHeight is > 0)
+        {
+            settings.Add($"desktopwidth:i:{e.RdpWidth.Value}");
+            settings.Add($"desktopheight:i:{e.RdpHeight.Value}");
+        }
+
+        var rdpFile = Path.Combine(Path.GetTempPath(), $"MenuProUI-{Guid.NewGuid():N}.rdp");
+        File.WriteAllText(rdpFile, string.Join(Environment.NewLine, settings), Encoding.UTF8);
+
+        if (TryOpenMacRdpFile(rdpFile, "Windows App")) return;
+        if (TryOpenMacRdpFile(rdpFile, "Microsoft Remote Desktop")) return;
+        TryOpenMacRdpFile(rdpFile);
+    }
+
+    private static bool TryOpenMacRdpFile(string rdpFile, string? appName = null)
+    {
+        var open = FindExecutable("open");
+        if (open is null) return false;
+
+        var psi = new ProcessStartInfo
+        {
+            FileName = open,
+            UseShellExecute = false
+        };
+        if (!string.IsNullOrWhiteSpace(appName))
+        {
+            psi.ArgumentList.Add("-a");
+            psi.ArgumentList.Add(appName);
+        }
+        psi.ArgumentList.Add(rdpFile);
+
+        try
+        {
+            using var process = Process.Start(psi);
+            if (process is null) return false;
+            process.WaitForExit();
+            return process.ExitCode == 0;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     /// <summary>
@@ -431,5 +541,10 @@ public static class AccessLauncher
     {
         // Escapa aspas simples: ' -> '\"'\"'
         return s.Replace("'", "'\"'\"'");
+    }
+
+    private static string EscapeAppleScript(string s)
+    {
+        return s.Replace("\\", "\\\\").Replace("\"", "\\\"");
     }
 }

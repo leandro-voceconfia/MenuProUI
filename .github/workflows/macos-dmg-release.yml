@@ -1,6 +1,9 @@
 name: macOS DMG release
 
 on:
+  push:
+    branches:
+      - macos-build
   workflow_dispatch:
 
 permissions:
