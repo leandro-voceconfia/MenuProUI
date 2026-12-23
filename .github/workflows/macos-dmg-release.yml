@@ -1,9 +1,10 @@
 name: macOS DMG release
 
 on:
+  repository_dispatch:
+    types:
+      - macos-release
   push:
-    branches:
-      - main
     tags:
       - 'v*'
   workflow_dispatch:
@@ -22,13 +23,13 @@ permissions:
 
 jobs:
   build-macos:
-    runs-on: macos-14
+    runs-on: macos-15
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.source_ref || inputs.tag || github.ref }}
+          ref: ${{ inputs.source_ref || inputs.tag || github.event.client_payload.source_ref || github.ref }}
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -50,7 +51,7 @@ jobs:
       - name: Attach DMG installers to release
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag || 'v2.0.17' }}
+          RELEASE_TAG: ${{ inputs.tag || github.event.client_payload.tag || github.ref_name }}
         run: |
           for attempt in {1..30}; do
             if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
