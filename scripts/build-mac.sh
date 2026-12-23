@@ -21,6 +21,41 @@ fi
 
 mkdir -p "$DIST_DIR"
 
+create_macos_icon() {
+  local app_dir="$1"
+  local icon_source="$PROJECT_DIR/Assets/icon-512.png"
+  local icon_target="$app_dir/Contents/Resources/MenuProUI.icns"
+
+  if [[ ! -f "$icon_source" ]]; then
+    echo "[macOS] Ícone não encontrado: $icon_source"
+    exit 1
+  fi
+
+  if ! command -v python3 >/dev/null 2>&1; then
+    echo "[macOS] python3 é necessário para gerar MenuProUI.icns."
+    exit 1
+  fi
+
+  python3 - "$icon_source" "$icon_target" <<'PY'
+from pathlib import Path
+import struct
+import sys
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+png = source.read_bytes()
+
+if not png.startswith(b"\x89PNG\r\n\x1a\n"):
+    raise SystemExit(f"{source} não é um arquivo PNG válido.")
+
+if len(png) < 24 or struct.unpack(">II", png[16:24]) != (512, 512):
+    raise SystemExit(f"{source} deve ter 512x512 pixels.")
+
+chunk = b"ic09" + struct.pack(">I", len(png) + 8) + png
+target.write_bytes(b"icns" + struct.pack(">I", len(chunk) + 8) + chunk)
+PY
+}
+
 create_app_bundle() {
   local rid="$1"
   local arch="$2"
@@ -40,6 +75,7 @@ create_app_bundle() {
   mkdir -p "$app_dir/Contents/MacOS" "$app_dir/Contents/Resources"
   cp -R "$publish_dir"/. "$app_dir/Contents/MacOS/"
   chmod +x "$app_dir/Contents/MacOS/MenuProUI"
+  create_macos_icon "$app_dir"
 
   cat > "$app_dir/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -54,6 +90,8 @@ create_app_bundle() {
   <string>MenuProUI</string>
   <key>CFBundleDisplayName</key>
   <string>MenuProUI</string>
+  <key>CFBundleIconFile</key>
+  <string>MenuProUI.icns</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
